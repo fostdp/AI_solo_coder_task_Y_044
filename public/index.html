@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海洋酸化与贝壳溶解模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a3a4a 0%, #0d1b2a 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #4fc3f7;
+            text-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #81d4fa;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-container {
+            flex: 1;
+            min-width: 600px;
+        }
+
+        canvas {
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(180deg, #87CEEB 0%, #1E90FF 50%, #000080 100%);
+        }
+
+        .control-panel {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-title {
+            font-size: 1.3em;
+            color: #4fc3f7;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(79, 195, 247, 0.3);
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .control-value {
+            font-weight: bold;
+            color: #ffd54f;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4fc3f7;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+            transition: all 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.8);
+        }
+
+        .status-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .status-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status-label {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.4em;
+            font-weight: bold;
+        }
+
+        .status-value.ph { color: #81c784; }
+        .status-value.saturation { color: #64b5f6; }
+        .status-value.health { color: #ffb74d; }
+        .status-value.score { color: #f06292; }
+
+        .game-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-box {
+            background: rgba(79, 195, 247, 0.1);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .info-box h4 {
+            color: #4fc3f7;
+            margin-bottom: 10px;
+        }
+
+        .high-score {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .high-score-label {
+            font-size: 0.9em;
+            color: #ffd700;
+        }
+
+        .high-score-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐚 海洋酸化与贝壳溶解模拟</h1>
+            <p class="subtitle">调节大气CO₂浓度和水温，保护贝壳不被溶解！</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <div class="high-score">
+                    <div class="high-score-label">🏆 最高分</div>
+                    <div class="high-score-value" id="highScore">0</div>
+                </div>
+
+                <h3 class="panel-title">🎮 环境控制</h3>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>大气CO₂浓度</span>
+                        <span class="control-value" id="co2Value">420 ppm</span>
+                    </div>
+                    <input type="range" id="co2Slider" min="180" max="2000" value="420">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label">
+                        <span>海水温度</span>
+                        <span class="control-value" id="tempValue">15 °C</span>
+                    </div>
+                    <input type="range" id="tempSlider" min="0" max="30" value="15">
+                </div>
+
+                <h3 class="panel-title">📊 实时状态</h3>
+                <div class="status-display">
+                    <div class="status-item">
+                        <div class="status-label">海水pH值</div>
+                        <div class="status-value ph" id="phValue">8.1</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">碳酸钙饱和度</div>
+                        <div class="status-value saturation" id="saturationValue">3.2</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">贝壳健康度</div>
+                        <div class="status-value health" id="healthValue">100%</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">当前得分</div>
+                        <div class="status-value score" id="scoreValue">0</div>
+                    </div>
+                </div>
+
+                <div class="game-buttons">
+                    <button class="btn-start" id="startBtn">开始</button>
+                    <button class="btn-pause" id="pauseBtn">暂停</button>
+                    <button class="btn-reset" id="resetBtn">重置</button>
+                </div>
+
+                <div class="info-box">
+                    <h4>💡 游戏说明</h4>
+                    <p>• 降低CO₂浓度可以提高海水pH值</p>
+                    <p>• pH值越高，碳酸钙饱和度越高</p>
+                    <p>• 饱和度Ω < 1时，贝壳开始溶解</p>
+                    <p>• 保持贝壳健康度可累积得分</p>
+                    <p>• 目标：让贝壳存活尽可能长时间！</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="modules/Chemistry.js"></script>
+    <script src="modules/ShellDissolution.js"></script>
+    <script src="modules/OceanRenderer.js"></script>
+    <script src="game-modular.js"></script>
+</body>
+</html>
